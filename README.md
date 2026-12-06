@@ -36,6 +36,10 @@
 ## 3-Step Quickstart (`Ubuntu 24.04` / `Docker Compose v2`)
 
 ```bash
+# 0. Clone the official Vespori MIT starter repo
+git clone https://github.com/vespori/self-hosted-ai-stack-starter.git
+cd self-hosted-ai-stack-starter
+
 # 1. Configure domain & generate fresh secrets
 cp .env.example .env
 # Edit .env with your domain and strong random keys (e.g. openssl rand -hex 32)
@@ -56,10 +60,13 @@ Then open your configured `N8N_DOMAIN`, create your owner account, and import `w
 - **Zapier vs. n8n 3-Year Break-Even:** [vespori.com/tools/zapier-vs-n8n-calculator](https://vespori.com/tools/zapier-vs-n8n-calculator)
 - **Custom Docker Compose Stack Builder:** [vespori.com/tools/stack-generator](https://vespori.com/tools/stack-generator)
 - **Free 10-App Swap Cheatsheet PDF (`$0`):** [vespori.com/free](https://vespori.com/free)
+- **RustDesk Windows Install & Self-Hosted Relay Guide:** [vespori.com/alternatives/free-teamviewer-alternative](https://vespori.com/alternatives/free-teamviewer-alternative)
+- **NocoDB Open-Source Airtable Alternative Guide:** [vespori.com/alternatives/free-airtable-alternative](https://vespori.com/alternatives/free-airtable-alternative)
+- **Best Local TTS & Voice Cloning Guide (`Kokoro-82M`):** [vespori.com/alternatives/free-local-voice-cloning-alternative](https://vespori.com/alternatives/free-local-voice-cloning-alternative)
 
 ## Need Production Migration Help?
 
-Maintained by **Vespori / FutureStack AI** (`hello@vespori.com`). Need your existing Zapier or Make workflows ported in 48 hours? See [Done-For-You n8n Migration](https://vespori.com/services/done-for-you-n8n-migration).
+Maintained by **[Vespori](https://github.com/vespori) / FutureStack AI** (`hello@vespori.com`). Need your existing Zapier or Make workflows ported in 48 hours? See [Done-For-You n8n Migration](https://vespori.com/services/done-for-you-n8n-migration).
 
 ## License
 
