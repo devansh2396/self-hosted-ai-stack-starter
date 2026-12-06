@@ -1,0 +1,104 @@
+{
+  "name": "Webhook_Lead_Triage_Slack_Router",
+  "nodes": [
+    {
+      "name": "Setup Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [180, -20],
+      "parameters": {
+        "content": "## Production Lead Router\n1. Set SLACK_WEBHOOK_URL in .env\n2. POST {email, summary} to /webhook/lead-triage\n3. Invalid emails get HTTP 400; valid leads alert Slack + return HTTP 200",
+        "height": 220,
+        "width": 420,
+        "color": 4
+      }
+    },
+    {
+      "name": "Inbound Lead Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [220, 300],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "lead-triage",
+        "responseMode": "responseNode"
+      }
+    },
+    {
+      "name": "Validate & Score Lead",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [470, 300],
+      "parameters": {
+        "jsCode": "const b = items[0].json.body || items[0].json;\nconst email = String(b.email || '').trim().toLowerCase();\nconst ok = /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email) ? 'yes' : 'no';\nconst tier = String(b.summary || '').length >= 40 ? 'high_intent' : 'standard';\nreturn [{ json: { ok, email, tier, summary: String(b.summary || 'n/a').slice(0, 300), ts: new Date().toISOString() } }];"
+      }
+    },
+    {
+      "name": "IF Valid Email",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [710, 300],
+      "parameters": {
+        "conditions": {
+          "options": { "caseSensitive": true, "typeValidation": "strict" },
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ $json.ok }}",
+              "rightValue": "yes",
+              "operator": { "type": "string", "operation": "equals" }
+            }
+          ],
+          "combinator": "and"
+        }
+      }
+    },
+    {
+      "name": "Slack Alert",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [960, 210],
+      "parameters": {
+        "method": "POST",
+        "url": "={{$env.SLACK_WEBHOOK_URL || 'https://httpbin.org/post'}}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ text: `[Lead ${$json.tier}] ${$json.email} - ${$json.summary}` }) }}"
+      }
+    },
+    {
+      "name": "Respond 200 OK",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [1210, 210],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: true, tier: $json.tier }) }}",
+        "options": { "responseCode": 200 }
+      }
+    },
+    {
+      "name": "Respond 400 Invalid",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [960, 410],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: false, error: 'Valid email required' }) }}",
+        "options": { "responseCode": 400 }
+      }
+    }
+  ],
+  "connections": {
+    "Inbound Lead Webhook": { "main": [[{ "node": "Validate & Score Lead", "type": "main", "index": 0 }]] },
+    "Validate & Score Lead": { "main": [[{ "node": "IF Valid Email", "type": "main", "index": 0 }]] },
+    "IF Valid Email": {
+      "main": [
+        [{ "node": "Slack Alert", "type": "main", "index": 0 }],
+        [{ "node": "Respond 400 Invalid", "type": "main", "index": 0 }]
+      ]
+    },
+    "Slack Alert": { "main": [[{ "node": "Respond 200 OK", "type": "main", "index": 0 }]] }
+  },
+  "settings": { "executionOrder": "v1" }
+}
